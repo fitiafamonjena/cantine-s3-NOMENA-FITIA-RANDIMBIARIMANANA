@@ -16,7 +16,7 @@ Une ligne par tâche (ou par correction importante).
 |---|---|---|---|---|
 | 2026-12-18| install composer| projet depart |juste affiche index| 2db7544|
 | 2026-12-18|les jeux d'essai | gestion |afiche cas de errror |87f0ec3 |
-| | | | | |
+| 2026-12-18|R1 | validarion R1| verification fonction et corrige erruer r1| 030c8de|
 
 ## Difficultés rencontrées
 

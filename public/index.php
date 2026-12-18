@@ -99,105 +99,14 @@ Flight::route('POST /reserver', function () {
     $prix = (int) $prix;
 
     // R2
-    $jour  = lireDate($jourTxt);
-    $debut = lireDate($debutTxt);
-    $fin   = lireDate($finTxt);
-    if ($jour === null) {
-        $erreur('R2 : la date du jour est invalide (format AAAA-MM-JJ).');
-        return;
-    }
-    if ($debut === null || $fin === null) {
-        $erreur('R2 : les dates doivent exister et être au format AAAA-MM-JJ.');
-        return;
-    }
-    if ($fin < $debut) {
-        $erreur('R2 : la date de fin ne peut pas être avant la date de début.');
-        return;
-    }
-    $nbJours = ecartJours($debut, $fin) + 1;
-    if ($nbJours > 5) {
-        $erreur('R2 : la durée est de 5 jours au maximum.');
-        return;
-    }
-
-    // R3
-    $ecart = ecartJours($jour, $debut);
-    if ($ecart < 2) {
-        $erreur('R3 : le premier jour doit être au moins 2 jours après la date du jour.');
-        return;
-    }
+    
 
     // R4
-    $stmt = $pdo->prepare(
-        "SELECT COALESCE(SUM(couverts), 0) FROM reservations
-         WHERE statut = 'confirmee' AND date_debut <= :jour AND date_fin >= :jour"
-    );
-    $j = clone $debut;
-    for ($i = 0; $i < $nbJours; $i++) {
-        $txt = $j->format('Y-m-d');
-        $stmt->execute([':jour' => $txt]);
-        $deja = (int) $stmt->fetchColumn();
-        if ($deja + $couverts > 120) {
-            $erreur("R4 : plus assez de places le $txt (déjà $deja, demandés $couverts, maximum 120).");
-            return;
-        }
-        $j->modify('+1 day');
-    }
-
-    // Enregistrement (R5, R6, R7 pour le montant)
-    $montant = calculerMontant($couverts, $nbJours, $prix, $ecart);
-    $stmt = $pdo->prepare(
-        "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-         VALUES (:client, :menu, :couverts, :debut, :fin, :montant, 'confirmee', :jour)"
-    );
-    $stmt->execute([
-        ':client' => $client, ':menu' => $menu, ':couverts' => $couverts,
-        ':debut' => $debutTxt, ':fin' => $finTxt, ':montant' => $montant, ':jour' => $jourTxt,
-    ]);
-
-    afficher('Réservation enregistrée. Montant : ' . ariary($montant) . '.', 'succes', [], $jourTxt);
+   
 });
 
 // ---------- POST /annuler/@id ----------
 
-Flight::route('POST /annuler/@id', function (string $id) {
-    $d = Flight::request()->data->getData();
-    $jourTxt = (string) ($d['date_jour'] ?? '');
-    $pdo = Database::connexion();
 
-    $jour = lireDate($jourTxt);
-    if ($jour === null) {
-        afficher('R8 : la date du jour est invalide.', 'erreur', [], $jourTxt);
-        return;
-    }
-
-    $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
-    $stmt->execute([':id' => $id]);
-    $r = $stmt->fetch();
-
-    if ($r === false) {
-        afficher("R8 : la réservation n° $id n'existe pas.", 'erreur', [], $jourTxt);
-        return;
-    }
-    if ($r['statut'] === 'annulee') {
-        afficher("R8 : la réservation n° $id est déjà annulée.", 'erreur', [], $jourTxt);
-        return;
-    }
-    $ecart = ecartJours($jour, new DateTime($r['date_debut']));
-    if ($ecart < 0) {
-        afficher("R8 : la réservation n° $id a déjà commencé.", 'erreur', [], $jourTxt);
-        return;
-    }
-
-    $pct = $ecart >= 7 ? 100 : ($ecart >= 3 ? 50 : 0);
-    $rembourse = intdiv((int) $r['montant'] * $pct, 100);
-
-    $stmt = $pdo->prepare(
-        "UPDATE reservations SET statut = 'annulee', date_annulation = :jour, remboursement = :remb WHERE id = :id"
-    );
-    $stmt->execute([':jour' => $jourTxt, ':remb' => $rembourse, ':id' => $r['id']]);
-
-    afficher("Réservation n° $id annulée. Remboursement : " . ariary($rembourse) . " ($pct %).", 'succes', [], $jourTxt);
-});
 
 Flight::start();
