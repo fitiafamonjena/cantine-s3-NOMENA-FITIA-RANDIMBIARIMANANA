@@ -97,6 +97,29 @@ Flight::route('POST /reserver', function () {
     $couverts = (int) $couverts;
     $prix = (int) $prix;
 
+    //R2
+     $jour  = lireDate($jourTxt);
+    $debut = lireDate($debutTxt);
+    $fin   = lireDate($finTxt);
+    if ($jour === null) {
+        $erreur('R2 : la date du jour est invalide (format AAAA-MM-JJ).');
+        return;
+    }
+    if ($debut === null || $fin === null) {
+        $erreur('R2 : les dates doivent exister et être au format AAAA-MM-JJ.');
+        return;
+    }
+    if ($fin < $debut) {
+        $erreur('R2 : la date de fin ne peut pas être avant la date de début.');
+        return;
+    }
+    $nbJours = ecartJours($debut, $fin) + 1;
+    if ($nbJours > 5) {
+        $erreur('R2 : la durée est de 5 jours au maximum.');
+        return;
+    }
+
+
     ///R3
       $ecart = ecartJours($jour, $debut);
     if ($ecart < 2) {
