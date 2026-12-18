@@ -33,7 +33,18 @@ function ecartJours(DateTime $a, DateTime $b): int
     return (int) $a->diff($b)->format('%r%a');
 }
 
-
+function calculerMontant(int $couverts, int $jours, int $prixCouvert, int $ecart): int
+{
+    $repas = $couverts * $jours;
+    $montant = $repas * $prixCouvert;                 // base
+    if ($ecart >= 2 && $ecart <= 4) {
+        $montant += intdiv($montant, 10);             // majoration express
+    }
+    if ($repas >= 100) {
+        $montant -= intdiv($montant, 10);             // remise grand groupe
+    }
+    return intdiv($montant + 99, 100) * 100;          // arrondi à la centaine supérieure
+}
 
 Flight::route('GET /', function () {
     afficher();
@@ -49,8 +60,13 @@ Flight::route('POST /reserver', function () {
     $debutTxt = (string) ($d['date_debut'] ?? '');
     $finTxt   = (string) ($d['date_fin'] ?? '');
     $jourTxt  = (string) ($d['date_jour'] ?? '');
-    $saisie = ['client' => $client, 'menu' => $menu, 'couverts' => $couverts,
-               'date_debut' => $debutTxt, 'date_fin' => $finTxt];
+    $saisie = [
+        'client' => $client,
+        'menu' => $menu,
+        'couverts' => $couverts,
+        'date_debut' => $debutTxt,
+        'date_fin' => $finTxt
+    ];
 
     $erreur = function (string $msg) use ($saisie, $jourTxt): void {
         afficher($msg, 'erreur', $saisie, $jourTxt);
@@ -59,7 +75,7 @@ Flight::route('POST /reserver', function () {
     $pdo = Database::connexion();
 
 
-    
+
     $jour  = lireDate($jourTxt);
     $debut = lireDate($debutTxt);
     $fin   = lireDate($finTxt);
@@ -82,6 +98,24 @@ Flight::route('POST /reserver', function () {
     }
 
     
+    $montant = calculerMontant($couverts, $nbJours, $prix, $ecart);
+    $stmt = $pdo->prepare(
+        "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES (:client, :menu, :couverts, :debut, :fin, :montant, 'confirmee', :jour)"
+    );
+    $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':debut' => $debutTxt,
+        ':fin' => $finTxt,
+        ':montant' => $montant,
+        ':jour' => $jourTxt,
+    ]);
+
+    afficher('Réservation enregistrée. Montant : ' . ariary($montant) . '.', 'succes', [], $jourTxt);
 });
+
+
 
 Flight::start();

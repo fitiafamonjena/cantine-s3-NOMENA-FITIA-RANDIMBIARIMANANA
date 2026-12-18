@@ -14,7 +14,7 @@ Une ligne par tâche (ou par correction importante).
 
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-18|**R2 · Dates correctes** | Dates correctes| 75953ad| |
 | | | | | |
 | | | | | |
 
