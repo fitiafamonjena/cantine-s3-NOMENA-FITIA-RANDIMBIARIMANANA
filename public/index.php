@@ -78,13 +78,13 @@ Flight::route('POST /reserver', function () {
 
     $pdo = Database::connexion();
 
-    // R1
+     // R1
     $len = mb_strlen($client);
     if ($len < 1 || $len > 40) {
         $erreur('R1 : le nom du client doit contenir de 1 à 40 caractères.');
         return;
     }
-    if (!preg_match('/^[0-9]+$/', $couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
+    if (!preg_match('/^[0-9]+$/D', $couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
         $erreur('R1 : le nombre de couverts doit être un entier de 1 à 50.');
         return;
     }
