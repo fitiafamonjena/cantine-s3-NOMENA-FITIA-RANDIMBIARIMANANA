@@ -43,14 +43,14 @@ function ariary(int $n): string
 function calculerMontant(int $couverts, int $jours, int $prixCouvert, int $ecart): int
 {
     $repas = $couverts * $jours;
-    $montant = $repas * $prixCouvert;                 
+    $montant = $repas * $prixCouvert;
     if ($ecart >= 2 && $ecart <= 4) {
-        $montant += intdiv($montant, 10);            
+        $montant += intdiv($montant, 10);
     }
     if ($repas >= 100) {
-        $montant -= intdiv($montant, 10);            
+        $montant -= intdiv($montant, 10);
     }
-    return intdiv($montant + 99, 100) * 100;          
+    return intdiv($montant + 99, 100) * 100;
 }
 
 
@@ -68,8 +68,13 @@ Flight::route('POST /reserver', function () {
     $debutTxt = (string) ($d['date_debut'] ?? '');
     $finTxt   = (string) ($d['date_fin'] ?? '');
     $jourTxt  = (string) ($d['date_jour'] ?? '');
-    $saisie = ['client' => $client, 'menu' => $menu, 'couverts' => $couverts,
-               'date_debut' => $debutTxt, 'date_fin' => $finTxt];
+    $saisie = [
+        'client' => $client,
+        'menu' => $menu,
+        'couverts' => $couverts,
+        'date_debut' => $debutTxt,
+        'date_fin' => $finTxt
+    ];
 
     $erreur = function (string $msg) use ($saisie, $jourTxt): void {
         afficher($msg, 'erreur', $saisie, $jourTxt);
@@ -77,7 +82,7 @@ Flight::route('POST /reserver', function () {
 
     $pdo = Database::connexion();
 
-     // R1
+    // R1
     $len = mb_strlen($client);
     if ($len < 1 || $len > 40) {
         $erreur('R1 : le nom du client doit contenir de 1 à 40 caractères.');
@@ -98,7 +103,7 @@ Flight::route('POST /reserver', function () {
     $prix = (int) $prix;
 
     //R2
-     $jour  = lireDate($jourTxt);
+    $jour  = lireDate($jourTxt);
     $debut = lireDate($debutTxt);
     $fin   = lireDate($finTxt);
     if ($jour === null) {
@@ -121,13 +126,13 @@ Flight::route('POST /reserver', function () {
 
 
     ///R3
-      $ecart = ecartJours($jour, $debut);
+    $ecart = ecartJours($jour, $debut);
     if ($ecart < 2) {
         $erreur('R3 : le premier jour doit être au moins 2 jours après la date du jour.');
         return;
     }
-///R4
-  $stmt = $pdo->prepare(
+    ///R4
+    $stmt = $pdo->prepare(
         "SELECT COALESCE(SUM(couverts), 0) FROM reservations
          WHERE statut = 'confirmee' AND date_debut <= :jour AND date_fin >= :jour"
     );
@@ -142,7 +147,23 @@ Flight::route('POST /reserver', function () {
         }
         $j->modify('+1 day');
     }
-   
+    // Enregistrement (R5, R6, R7 pour le montant)
+    $montant = calculerMontant($couverts, $nbJours, $prix, $ecart);
+    $stmt = $pdo->prepare(
+        "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES (:client, :menu, :couverts, :debut, :fin, :montant, 'confirmee', :jour)"
+    );
+    $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':debut' => $debutTxt,
+        ':fin' => $finTxt,
+        ':montant' => $montant,
+        ':jour' => $jourTxt,
+    ]);
+
+    afficher('Réservation enregistrée. Montant : ' . ariary($montant) . '.', 'succes', [], $jourTxt);
 });
 
 
