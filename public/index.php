@@ -103,7 +103,22 @@ Flight::route('POST /reserver', function () {
         $erreur('R3 : le premier jour doit être au moins 2 jours après la date du jour.');
         return;
     }
-
+///R4
+  $stmt = $pdo->prepare(
+        "SELECT COALESCE(SUM(couverts), 0) FROM reservations
+         WHERE statut = 'confirmee' AND date_debut <= :jour AND date_fin >= :jour"
+    );
+    $j = clone $debut;
+    for ($i = 0; $i < $nbJours; $i++) {
+        $txt = $j->format('Y-m-d');
+        $stmt->execute([':jour' => $txt]);
+        $deja = (int) $stmt->fetchColumn();
+        if ($deja + $couverts > 120) {
+            $erreur("R4 : plus assez de places le $txt (déjà $deja, demandés $couverts, maximum 120).");
+            return;
+        }
+        $j->modify('+1 day');
+    }
    
 });
 
