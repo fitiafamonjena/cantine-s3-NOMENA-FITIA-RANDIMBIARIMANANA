@@ -39,27 +39,26 @@ function ariary(int $n): string
     return number_format($n, 0, '', ' ') . ' Ar';
 }
 
-// R5, R6, R7 : tout en entiers
+
 function calculerMontant(int $couverts, int $jours, int $prixCouvert, int $ecart): int
 {
     $repas = $couverts * $jours;
-    $montant = $repas * $prixCouvert;                 // base
+    $montant = $repas * $prixCouvert;                 
     if ($ecart >= 2 && $ecart <= 4) {
-        $montant += intdiv($montant, 10);             // majoration express
+        $montant += intdiv($montant, 10);            
     }
     if ($repas >= 100) {
-        $montant -= intdiv($montant, 10);             // remise grand groupe
+        $montant -= intdiv($montant, 10);            
     }
-    return intdiv($montant + 99, 100) * 100;          // arrondi à la centaine supérieure
+    return intdiv($montant + 99, 100) * 100;          
 }
 
-// ---------- GET / ----------
+
 
 Flight::route('GET /', function () {
     afficher();
 });
 
-// ---------- POST /reserver ----------
 
 Flight::route('POST /reserver', function () {
     $d = Flight::request()->data->getData();
@@ -98,14 +97,17 @@ Flight::route('POST /reserver', function () {
     $couverts = (int) $couverts;
     $prix = (int) $prix;
 
-    // R2
-    
+    ///R3
+      $ecart = ecartJours($jour, $debut);
+    if ($ecart < 2) {
+        $erreur('R3 : le premier jour doit être au moins 2 jours après la date du jour.');
+        return;
+    }
 
-    // R4
    
 });
 
-// ---------- POST /annuler/@id ----------
+
 
 
 
