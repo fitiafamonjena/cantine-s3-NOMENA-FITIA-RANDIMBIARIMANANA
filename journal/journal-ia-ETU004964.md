@@ -13,8 +13,8 @@ Une ligne par demande.
 
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-1 | 2026-12-21 14:18 | Claude | Eror php >7.2 et 500 | a cause acien version uptate php| mettre en jour ensuite tous bon sur le base | 17ee2bc  |
-| 2 | | | | | | |
+1 | 2026-12-18 14:18 | Claude | Eror php >7.2 et 500 | a cause acien version uptate php| mettre en jour ensuite tous bon sur le base | 17ee2bc  |
+| 2 |2026-12-18 16:17 |clau ia |gestion erreur sur message sur annulle  |mettre plusieur condition  |R8 | |
 
 ## Bilan personnel
 

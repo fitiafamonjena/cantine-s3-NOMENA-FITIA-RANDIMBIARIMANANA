@@ -18,7 +18,8 @@ Une ligne par tâche (ou par correction importante).
 | 2026-12-18 14:10|les jeux d'essai | gestion |afiche cas de errror |87f0ec3 |
 | 2026-12-18|R1 14:30| validarion R1| verification fonction et corrige erruer r1| 030c8de|
 | 2026-12-18|R1 15:04| validarion R3|epremier jour doit être au moins 2 jours après la date du jour| 2db7544|
-| 2026-12-18|R4 15:04| validarion R4|fonction verifier date du jour utliser dans dansR5,R6,R&| |
+| 2026-12-18|R4 15:33| validarion R4|fonction verifier date du jour utliser dans dansR5,R6,R&| 17ee2bc|
+| 2026-12-18 16:35 |R8 POST /annuler| annule sur reservation | 17ee2bc|
 
 ## Difficultés rencontrées
 

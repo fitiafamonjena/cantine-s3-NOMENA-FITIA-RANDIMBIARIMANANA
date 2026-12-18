@@ -119,6 +119,46 @@ Flight::route('POST /reserver', function () {
         }
         $j->modify('+1 day');
     }
+    // POST /annuler
+    Flight::route('POST /annuler/@id', function (string $id) {
+    $d = Flight::request()->data->getData();
+    $jourTxt = (string) ($d['date_jour'] ?? '');
+    $pdo = Database::connexion();
+
+    $jour = lireDate($jourTxt);
+    if ($jour === null) {
+        afficher('R8 : la date du jour est invalide.', 'erreur', [], $jourTxt);
+        return;
+    }
+
+    $stmt = $pdo->prepare('SELECT * FROM reservations WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+    $r = $stmt->fetch();
+
+    if ($r === false) {
+        afficher("R8 : la réservation n° $id n'existe pas.", 'erreur', [], $jourTxt);
+        return;
+    }
+    if ($r['statut'] === 'annulee') {
+        afficher("R8 : la réservation n° $id est déjà annulée.", 'erreur', [], $jourTxt);
+        return;
+    }
+    $ecart = ecartJours($jour, new DateTime($r['date_debut']));
+    if ($ecart < 0) {
+        afficher("R8 : la réservation n° $id a déjà commencé.", 'erreur', [], $jourTxt);
+        return;
+    }
+
+    $pct = $ecart >= 7 ? 100 : ($ecart >= 3 ? 50 : 0);
+    $rembourse = intdiv((int) $r['montant'] * $pct, 100);
+
+    $stmt = $pdo->prepare(
+        "UPDATE reservations SET statut = 'annulee', date_annulation = :jour, remboursement = :remb WHERE id = :id"
+    );
+    $stmt->execute([':jour' => $jourTxt, ':remb' => $rembourse, ':id' => $r['id']]);
+
+    afficher("Réservation n° $id annulée. Remboursement : " . ariary($rembourse) . " ($pct %).", 'succes', [], $jourTxt);
+});
    
 });
 
