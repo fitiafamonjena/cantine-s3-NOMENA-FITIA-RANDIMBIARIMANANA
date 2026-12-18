@@ -75,7 +75,10 @@ $dixPourCent = intdiv($montant * 10, 100);   // division entière : pas de virgu
 
 Pour l'arrondi à la centaine supérieure, les résultats à obtenir sont : 4 950 → 5 000, 5 000 → 5 000, 5 001 → 5 100.
 Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis vérifiez-la sur ces trois valeurs.
-
+            function arrondiCentaineSup(int $n): int
+                {
+                    return intdiv($n + 99, 100) * 100;
+                }
 ---
 
 ## Nos décisions
@@ -90,10 +93,10 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 1. 
 2. 
-3. 
+3. Chaque saisie donne toujours le même message. Le résultat est donc prévisible et testable
 
 ### Niveau 2
 
-1. 
+1. Les nombres à virgule sont stockés en binaire et ne sont pas exacts(AI)
 2. 
-3. 
+3. les résultats sont les mêmes quel que soit le jour où on teste(AI)

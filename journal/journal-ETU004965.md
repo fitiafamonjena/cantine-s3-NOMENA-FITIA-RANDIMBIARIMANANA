@@ -15,7 +15,7 @@ Une ligne par tâche (ou par correction importante).
 | Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
 |---|---|---|---|---|
 | 2026-12-18 13:30| R2| R2 · Date | 2db7544| |
-|2026-12-18 16:27| R5, R6, R7 |R5, R6, R7 pour le montant| |La requete est prépare avec des parametres nommes : pas de risque d'injection SQL |
+|2026-12-18 16:27| R5, R6, R7 |R5, R6, R7 pour le montant| |La requete est prépare avec des parametres nommes : pas de risque d'injection SQL |fbb3ce1|
 
 ## Difficultés rencontrées
 
