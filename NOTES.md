@@ -4,8 +4,8 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A |NOMENA FITIA FAMONJENA | ETU |4964 |
+| Étudiant B |RANDIBIARIMANANA Toky| ETU |4965 |
 
 Adresse du dépôt public : 
 
